@@ -69,15 +69,11 @@ module Devise
       module ClassMethods
         def passwordless_tokenizer_class
           @passwordless_tokenizer_class ||= if passwordless_tokenizer.is_a?(Class)
-
             passwordless_tokenizer
-
+          elsif passwordless_tokenizer.start_with?("::")
+            passwordless_tokenizer.constantize
           else
-            if passwordless_tokenizer.start_with?("::")
-              passwordless_tokenizer.constantize
-            else
-              "Devise::Passwordless::#{passwordless_tokenizer}".constantize
-            end
+            "Devise::Passwordless::#{passwordless_tokenizer}".constantize
           end
         end
 
