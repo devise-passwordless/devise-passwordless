@@ -11,8 +11,9 @@ end
 gem "devise-passwordless", :path => "../../../"
 gem "devise"
 
-# concurrent-ruby 1.3.5 causes `rails new` in versions <= 7.0 to fail with an
-# ActiveSupport::LoggerThreadSafeLevel::Logger exception.
-# This is fixed in Rails 7.1+.
-# We intentionally avoid the broken version of this dependency.
-gem 'concurrent-ruby', '!= 1.3.5'
+# Rails <= 7.0 expects concurrent-ruby to load Logger, which it no longer does
+# as of version 1.3.5.
+gem 'concurrent-ruby', '< 1.3.5'
+
+# ActiveSupport still passes quirks_mode, removed from JSON 2.10+.
+gem 'json', '< 2.10'
