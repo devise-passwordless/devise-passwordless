@@ -11,4 +11,8 @@ gem 'rails', '~> 7.0.0'
 # This is fixed in Rails 7.1+
 # The recommended solution for Rails 7 is to downgrade to 
 # version 1.3.4.
-gem 'concurrent-ruby', '!= 1.3.5'
+gem 'concurrent-ruby', '< 1.3.5'
+
+
+# json 2.10+ removed the quirks_mode option still passed by ActiveSupport
+gem 'json', '< 2.10'
