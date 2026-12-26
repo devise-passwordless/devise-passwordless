@@ -99,6 +99,25 @@ RSpec.describe Devise::Passwordless::MessageEncryptorTokenizer do
           end
         end
 
+        context "setting passwordless_login_within on the resource class" do
+          before do
+            allow(user_class).to receive(:passwordless_login_within).and_return(5.minutes)
+          end
+
+          it "raises InvalidOrExpiredTokenError if token is expired" do
+            start = Time.utc(2023, 1, 1)
+            token = Timecop.freeze(start) do
+              described_class.encode(user)
+            end
+            Timecop.freeze(start + 4.minutes) do
+              expect{described_class.decode(token, user_class)}.not_to raise_error(Devise::Passwordless::InvalidOrExpiredTokenError)
+            end
+            Timecop.freeze(start + 6.minutes) do
+              expect{described_class.decode(token, user_class)}.to raise_error(Devise::Passwordless::InvalidOrExpiredTokenError)
+            end
+          end
+        end
+
         context "passing expire_duration" do
           it "raises InvalidOrExpiredTokenError if token is expired" do
             start = Time.utc(2023, 1, 1)
