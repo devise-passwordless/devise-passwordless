@@ -10,7 +10,8 @@ module Devise::Passwordless
         data: {
           resource: {
             key: resource.to_key,
-            email: resource.email
+            email: resource.email,
+            class: resource.class.name
           }
         },
         created_at: now.to_f
@@ -48,6 +49,8 @@ module Devise::Passwordless
       if as_of.to_f > expiration_time
         raise ExpiredTokenError
       end
+
+      raise InvalidTokenError unless decrypted_data.dig("data", "resource", "class") == resource_class.name
 
       resource = resource_class.find_by(id: decrypted_data["data"]["resource"]["key"])
 

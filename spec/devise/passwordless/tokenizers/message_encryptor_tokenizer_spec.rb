@@ -1,7 +1,7 @@
 RSpec.describe Devise::Passwordless::MessageEncryptorTokenizer do
   describe 'encryption and decryption' do
-    let(:user_class) { double(:user_class) }
-    let(:user) { double(:user, email: 'email@example.com', to_key: [12345]) }
+    let(:user_class) { double(:user_class, name: 'User') }
+    let(:user) { double(:user, email: 'email@example.com', to_key: [12345], class: user_class) }
 
     before do
       Timecop.freeze(Time.utc(2023, 1, 1))
@@ -19,6 +19,12 @@ RSpec.describe Devise::Passwordless::MessageEncryptorTokenizer do
         allow(user_class).to receive(:passwordless_expire_old_tokens_on_sign_in).and_return(false)
       end
 
+      it 'rejects a token issued for a different resource class' do
+        token = described_class.encode(user)
+        admin_class = double(:admin_class, name: 'Admin', passwordless_expire_old_tokens_on_sign_in: false)
+        expect { described_class.decode(token, admin_class) }.to raise_error(Devise::Passwordless::InvalidTokenError)
+      end
+
       it 'can encrypt and decrypt a resource', freeze_time: Time.utc(2023, 1, 1) do
         token = described_class.encode(user)
         resource, data = described_class.decode(token, user_class)
@@ -29,7 +35,8 @@ RSpec.describe Devise::Passwordless::MessageEncryptorTokenizer do
             "data" => {
               "resource" => {
                 "email" => "email@example.com",
-                "key" => [12345]
+                "key" => [12345],
+                "class" => user_class.name
               }
             }
           }
@@ -49,7 +56,8 @@ RSpec.describe Devise::Passwordless::MessageEncryptorTokenizer do
             "data" => {
               "resource" => {
                 "email" => "email@example.com",
-                "key" => [12345]
+                "key" => [12345],
+                "class" => user_class.name
               },
               "extra" => {
                 "foo" => "bar"
